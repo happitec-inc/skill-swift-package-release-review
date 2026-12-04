@@ -8,7 +8,7 @@ Sections A to E are a restatement, in our own words, of practices taught by **Da
 - Video: https://www.youtube.com/watch?v=D7NuxbnY1K0
 - GitHub: [@danielsaidi](https://github.com/danielsaidi) · Website: https://danielsaidi.com
 
-The ideas in A to E are his; watch the talk for his own explanation and examples. The wording of each rule as a checkable statement, and any error in restating him, is ours. Section F is not from the talk.
+The ideas in A to E are his; watch the talk for his own explanation and examples. In a few places a rule goes one step past his words to make it checkable (the requirement of a plain-import test target in C2, "every" in D3, the forwarding member in E5); those steps are ours. The wording of each rule as a checkable statement, and any error in restating him, is ours. Section F is not from the talk.
 
 The talk's three goals: the package's API should be as pleasant to use as an app's interface; developers must be able to trust it not to break between versions; when it has to break, the author walks users through the change.
 
@@ -33,7 +33,7 @@ The talk's three goals: the package's API should be as pleasant to use as an app
 ## C. Testing
 
 - **C1. Unit tests, and integration and regression tests where they apply.**
-- **C2. Test the public API without `@testable import`.** With `@testable`, tests pass against internal initialisers and members that users cannot reach, so a type can be public and still impossible to construct. He shipped broken code this way "many times". At least one test target imports the package the way a user does and exercises the intended public use.
+- **C2. Test the public API without `@testable import`.** He calls these "API design tests". With `@testable`, tests pass against internal initialisers and members that users cannot reach, so a type can be public and still impossible to construct. He shipped broken code this way "many times". At least one test target imports the package the way a user does and exercises the intended public use.
 - **C3. Public types meant to be constructed have a public initialiser.** The specific failure C2 catches.
 
 ## D. Documentation
@@ -52,7 +52,7 @@ The talk's three goals: the package's API should be as pleasant to use as an app
 - **E3. Semantic versioning is a contract.** Breaking changes only in a major version; minor for new features without breakage; patch for fixes and small changes.
 - **E4. Deprecate before removing.** Mark the old symbol deprecated well ahead, tell users what to do, keep the deprecated code working (he moves it to its own folder), and remove it only at a major version.
 - **E5. Renames keep the old name alive.** A `typealias` (or forwarding member) under the old name, annotated `@available(*, deprecated, renamed:)`, so users get a one-click fix; where it is not a plain rename, `message:` with guidance. Fixing only your own tests after a rename is not a fix.
-- **E6. Breaking is wider than removing.** His slides list changes that break users without deleting anything: raising the deployment target, adding an enum case, adding `async` or `throws`, adding a parameter with no default, removing a default value, changing optionality, changing a serialization format, tightening assertions. Review a release's diff against this list before choosing the version number.
+- **E6. Breaking is wider than removing.** Among the changes his slides list as breaking, beyond removals and changed method signatures, protocol requirements or class inheritance: raising the deployment target, adding an enum case, adding `async` or `throws`, adding a parameter with no default, removing a default value, changing optionality, changing a serialization format, tightening assertions. Review a release's diff against this list before choosing the version number.
 
 For the mechanical side of a release (validating git and the package, building, testing, DocC, version bumps) see his MIT-licensed [SwiftPackageScripts](https://github.com/danielsaidi/SwiftPackageScripts). This skill does not restate it.
 

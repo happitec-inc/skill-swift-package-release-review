@@ -24,7 +24,7 @@ Related work of his worth using alongside this: [SwiftPackageScripts](https://gi
 
 ## Status
 
-Early: used once, on one package.
+Early: used once, on one package, and not yet re-run end to end in this form.
 
 ## Licence
 

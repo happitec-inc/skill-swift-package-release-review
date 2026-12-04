@@ -15,20 +15,20 @@ The rules are in `rules.md`. Sections A to E restate, in our words, the practice
 
 A reviewer left alone reads files and greps. That finds the licence and the private links and misses the API. These nine checks are the part that does not happen without being asked for.
 
-**Build outside the clone.** Copy or reference the package from a scratch directory; `swift build` inside the repository under review writes into it.
+**Work in a scratch copy.** Every check that builds (1, 2, 6, 7, 8) runs in a copy of the package or in a consumer package beside it; building inside the repository under review writes into it.
 
 Each of these has caught something that reading the source did not. Run them; mark every finding measured, read or inferred.
 
 | # | Check | What it catches |
 |---|---|---|
-| 1 | **List the public surface** with `swift-symbolgraph-extract -minimum-access-level public` per library product. Count root-level types. | Over-exposure, accidental public members, a surface too big to learn (A1 to A6) |
-| 2 | **Build an outside consumer package** in a scratch directory: depends on the package, plain `import`, walks the intended use (create, start, stop, read the result). Build for the real platform (an iOS simulator destination for an iOS package). | Public types with no public initialiser or with internal members users need (A2, C2, C3) |
+| 1 | **List the public surface.** In a scratch copy of the package run `swift package dump-symbol-graph --minimum-access-level public --skip-synthesized-members`; it writes one symbol-graph JSON per module and prints where. List the symbols whose path has one component: those are the root-level names. Count them per module. | Over-exposure, accidental public members, a surface too big to learn (A1 to A6) |
+| 2 | **Build an outside consumer package** in a scratch directory: depends on the package, plain `import`, walks the intended use as the README describes it, from creating the main type to reading a result. Build for the real platform (an iOS simulator destination for an iOS package). | Public types with no public initialiser or with internal members users need (A2, C2, C3) |
 | 3 | **Negative control for check 2:** a consumer file that does what users must not be able to do (set internal state, call a helper). It must fail to compile. If it compiles, the state is exposed. | Mutable state and helpers that are public by accident (A3) |
 | 4 | **Paste the README's install snippet into a scratch `Package.swift` and resolve it.** Exactly as written. | Version requirements no tag satisfies, invalid manifest syntax (D1) |
 | 5 | **Count `@testable import` against plain imports in `Tests/`.** | No test sees the API as a user does (C2) |
 | 6 | **Run the tests on the platform the package ships for,** not only the host. Read the CI workflow for which one CI runs. | Real code paths stubbed out on macOS and never tested (C1) |
-| 7 | **Build the DocC documentation** (`xcodebuild docbuild`); read the warnings; count public symbols with and without a doc comment; read the landing page's `## Topics`. | Broken symbol links, undocumented symbols, an uncurated type list (D2 to D5) |
-| 8 | **API diff between existing tags** (`swift package diagnose-api-breaking-changes <tag>`). | Whether past patch and minor releases broke the API; what the stated policy would have to be (E1 to E3) |
+| 7 | **Build the DocC documentation** (`xcodebuild docbuild -scheme <scheme> -destination <destination>`, with `OTHER_DOCC_FLAGS=--experimental-documentation-coverage` to get `documentation-coverage.json`); read the warnings; read the coverage counts of documented and undocumented public symbols; read the landing page's `## Topics`. | Broken symbol links, undocumented symbols, an uncurated type list (D2 to D5) |
+| 8 | **API diff between existing tags.** The tool compares the current checkout with one baseline, so for each pair: check out the newer tag in a scratch copy, then `swift package diagnose-api-breaking-changes <older-tag>`. | Whether past patch and minor releases changed public declarations incompatibly, and so what the stated policy would have to be. It sees declarations only: behaviour, serialization and assertion changes (rule E6) need the changelog and a read (E1 to E3) |
 | 9 | **Search for a stated versioning policy** and for `@available(*, deprecated` in the sources. | No policy; removals without deprecation (E1, E4, E5) |
 
 ## Going public: extra checks (rules F, not from the talk)
@@ -36,7 +36,7 @@ Each of these has caught something that reading the source did not. Run them; ma
 Do these before anyone changes the repository's visibility.
 
 1. **Licence:** a `LICENSE` file exists and GitHub reports it.
-2. **CI on self-hosted runners.** Read every workflow. A `pull_request` trigger with a self-hosted `runs-on` means a fork's pull request runs its code on your hardware once the repo is public. This is fixed before the flip, not after. Workflows that call a private repo's reusable workflows are flagged too.
+2. **CI on self-hosted runners.** Read every workflow. A `pull_request` trigger with a self-hosted `runs-on` means a fork's pull request can run its code on your hardware once the repo is public. GitHub's approval requirement for outside contributors narrows this; it does not remove it. This is fixed before the flip, not after. Workflows that call a private repo's reusable workflows are flagged too.
 3. **Private dependencies and neighbours:** every package URL in `Package.swift`, `Package.resolved` and any example project, and every repo the README sends the user to, checked for visibility. A README step that needs a private tool is a blocker or a scope decision for the owner.
 4. **Internal material in the tree:** agent files (`AGENTS.md`, `CLAUDE.md`), plan and investigation notes, home-directory and volume paths, internal hostnames, people's names in comments, links to private issues, team identifiers.
 5. **History scan:** `git log --all -p` searched for the same things plus tokens and keys. Report what is there. **Never rewrite history as part of a review**: that is the owner's decision, made before anything is run.
