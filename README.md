@@ -22,10 +22,6 @@ Related work of his worth using alongside this: [SwiftPackageScripts](https://gi
 - `SKILL.md`: when to use it, the checks to run, the report shape.
 - `rules.md`: the rules, A to F.
 
-## Status
-
-Early: used once, on one package, and not yet re-run end to end in this form.
-
 ## Licence
 
 MIT; see `LICENSE`. The licence covers this repository's text. Daniel Saidi's talk, slides and posts remain his.
