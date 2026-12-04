@@ -24,4 +24,8 @@ Related work of his worth using alongside this: [SwiftPackageScripts](https://gi
 
 ## Status
 
-Draft. Used once, on one package. No licence yet.
+Early: used once, on one package.
+
+## Licence
+
+MIT; see `LICENSE`. The licence covers this repository's text. Daniel Saidi's talk, slides and posts remain his.
